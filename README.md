@@ -8,8 +8,10 @@ A web platform that **automatically extracts** order history from Amazon, Flipka
 - **📷 Receipt OCR (Primary)** — Upload screenshots or PDFs of order receipts. Client-side OCR (Tesseract.js) extracts text and identifies platform, items, and prices.
 - **✏️ Manual Entry (Secondary)** — Add orders manually as a fallback.
 - **📊 Analytics Dashboard** — Spending by platform, monthly trends, order status breakdowns.
-- **🔐 JWT Authentication** — Secure login with password hashing.
-- **🔒 Encrypted Storage** — Email passwords encrypted at rest with AES-256.
+- **🔐 JWT Authentication** — Secure login with bcrypt password hashing.
+- **🔒 Encrypted Storage** — Email passwords encrypted at rest with AES-256-GCM (authenticated encryption).
+- **♻️ Resumable Sync** — Large mailboxes are processed in resumable batches, so a sync never dies on a serverless timeout.
+- **🧾 Sync Ledger** — Every email the sync agent examines is recorded, so re-syncs skip already-seen mail and deleted orders can be restored.
 
 ## Supported Platforms
 
@@ -54,12 +56,22 @@ Edit `.env.local` with your values:
 # Neon PostgreSQL connection string
 DATABASE_URL="postgresql://user:password@ep-xxxxx.us-east-2.aws.neon.tech/dbname?sslmode=require"
 
-# JWT secret (generate a long random string)
+# JWT secret — must be at least 32 characters. Required in production; the app
+# refuses to start a request without it rather than falling back to a default.
+# Generate: node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 JWT_SECRET="your-super-secret-jwt-key"
 
-# 32-byte hex encryption key (run: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))")
+# Exactly 64 hex characters (32 bytes) for AES-256-GCM
+# Generate: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ENCRYPTION_KEY="0123456789abcdef..."
+
+# Groq API key — powers LLM order extraction from emails
+GROQ_API_KEY="gsk_..."
 ```
+
+> **Note:** the Prisma CLI reads `.env`, not `.env.local`. If you keep secrets only
+> in `.env.local`, commands like `npx prisma db push` won't see `DATABASE_URL`.
+> Either also create a `.env`, or prefix the command with the variable set in your shell.
 
 ### 3. Set Up Database
 
@@ -94,8 +106,11 @@ Open [http://localhost:3000](http://localhost:3000)
 2. Import the repository in [Vercel](https://vercel.com)
 3. Add environment variables in Vercel dashboard:
    - `DATABASE_URL` — Neon connection string
-   - `JWT_SECRET` — Long random string
-   - `ENCRYPTION_KEY` — 32-byte hex string
+   - `JWT_SECRET` — Random string, 32+ characters
+   - `ENCRYPTION_KEY` — 64 hex characters
+   - `GROQ_API_KEY` — For LLM order extraction
+   - `SYNC_BATCH_SIZE` *(optional)* — Emails per sync request, default `20`
+   - `SYNC_TIME_BUDGET_MS` *(optional)* — Per-request budget, default `40000`
 
 ### 3. Set Up Database
 
@@ -116,6 +131,49 @@ To sync orders from your email:
 
 ---
 
+## How Email Sync Works
+
+Sync is **resumable**. Serverless functions have a hard execution limit, so a single
+request processes a bounded batch (`SYNC_BATCH_SIZE`, default 20) and stops once it
+hits `SYNC_TIME_BUDGET_MS`. It returns a `cursor` (the last IMAP UID it handled) and
+a `done` flag; the client re-posts with that cursor until `done` is true. The
+`lastSyncedAt` watermark only advances on completion, so an interrupted run can
+never permanently skip mail.
+
+### The Sync Ledger
+
+Every email the agent examines is recorded in the `synced_emails` table, keyed
+uniquely on `(userId, messageId)`. This serves two purposes:
+
+1. **Dedup** — already-seen mail is skipped on re-sync, so you never pay for the
+   same LLM extraction twice. This applies to *all* outcomes, including rejected
+   and flagged-for-review emails.
+2. **Recovery** — the normalized extraction is retained, so an order that was
+   deleted can be rebuilt without re-reading IMAP or calling the LLM again.
+
+Each row carries an `outcome`:
+
+| Outcome  | Meaning                                    | Re-synced? |
+| -------- | ------------------------------------------ | ---------- |
+| `upsert` | Order created or updated                   | No         |
+| `review` | Extracted but needs manual confirmation    | No         |
+| `reject` | Failed validation (deterministic)          | No         |
+| `error`  | Extraction threw — usually LLM/network     | **Yes**    |
+| `deleted`| Linked order was deleted by the user       | No         |
+
+Only `error` is retried, since it indicates a transient failure. `deleted` is
+deliberately excluded so syncing never resurrects an order you intentionally removed.
+
+### Restore API
+
+- `GET /api/email/synced?outcome=deleted` — list recoverable entries
+- `POST /api/email/synced` with `{ "id": "<entryId>" }` — rebuild the order
+
+Restore replays the stored payload through the normal ingest path, so it reuses the
+same validation rules as a live sync and costs nothing in LLM usage.
+
+---
+
 ## Project Structure
 
 ```
@@ -133,7 +191,8 @@ src/
 ├── lib/
 │   ├── db.js               # Prisma client
 │   ├── auth.js             # JWT helpers
-│   ├── encryption.js       # AES-256 encryption
+│   ├── encryption.js       # AES-256-GCM encryption
+│   ├── ingest.js           # Shared validate + upsert pipeline
 │   ├── email-parsers/      # Platform-specific email parsers
 │   └── ocr-extractors/     # Receipt text extraction
 └── middleware.js            # Auth guard

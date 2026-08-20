@@ -8,35 +8,36 @@ datasource db {
 }
 
 model User {
-  id           String         @id @default(uuid()) @db.Uuid
-  email        String         @unique
-  passwordHash String
-  name         String
-  createdAt    DateTime       @default(now())
-  orders       Order[]
-  legacyOrders LegacyOrder[]
+  id            String         @id @default(uuid()) @db.Uuid
+  email         String         @unique
+  passwordHash  String
+  name          String
+  createdAt     DateTime       @default(now())
+  orders        Order[]
+  legacyOrders  LegacyOrder[]
   emailAccounts EmailAccount[]
+  syncedEmails  SyncedEmail[]
 }
 
 model Platform {
-  id             String         @id @default(uuid()) @db.Uuid
-  name           String         @unique
+  id             String        @id @default(uuid()) @db.Uuid
+  name           String        @unique
   logoUrl        String?
   emailDomains   String[]
   senderPatterns String[]
-  color          String         @default("#6366f1")
+  color          String        @default("#6366f1")
   legacyOrders   LegacyOrder[]
 }
 
 model EmailAccount {
-  id           String        @id @default(uuid()) @db.Uuid
-  userId       String        @db.Uuid
-  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  provider     String        // gmail, outlook, yahoo, other
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @db.Uuid
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider     String // gmail, outlook, yahoo, other
   email        String
-  appPassword  String        // encrypted at rest
+  appPassword  String // encrypted at rest
   lastSyncedAt DateTime?
-  createdAt    DateTime      @default(now())
+  createdAt    DateTime  @default(now())
 }
 
 // ---------------------------------------------------------------------------
@@ -47,16 +48,16 @@ model EmailAccount {
 // ---------------------------------------------------------------------------
 
 model Order {
-  id              String       @id @default(cuid())
-  userId          String       @db.Uuid
-  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  orderNumber     String       // e.g. "404-5713065-8617107"
-  platform        String       // "Amazon" | "Flipkart" | etc
+  id              String   @id @default(cuid())
+  userId          String   @db.Uuid
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orderNumber     String // e.g. "404-5713065-8617107"
+  platform        String // "Amazon" | "Flipkart" | etc
   deliveryAddress String?
-  currentStatus   String?      // derived: status of the most recent order_events row
-  manualEdits     String[]     @default([]) // order-level fields edited by the user after sync
-  createdAt       DateTime     @default(now())
-  updatedAt       DateTime     @updatedAt
+  currentStatus   String? // derived: status of the most recent order_events row
+  manualEdits     String[] @default([]) // order-level fields edited by the user after sync
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   items  OrderItem[]
   events OrderEvent[]
@@ -67,28 +68,28 @@ model Order {
 }
 
 model OrderItem {
-  id        String   @id @default(cuid())
-  orderId   String
-  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  itemName  String
-  quantity  Int?
-  unitPrice Decimal? @db.Decimal(10, 2)
-  manuallyEdited Boolean @default(false) // edited by the user after sync
+  id             String   @id @default(cuid())
+  orderId        String
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  itemName       String
+  quantity       Int?
+  unitPrice      Decimal? @db.Decimal(10, 2)
+  manuallyEdited Boolean  @default(false) // edited by the user after sync
 
   @@index([orderId])
   @@map("order_items")
 }
 
 model OrderEvent {
-  id         String   @id @default(cuid())
+  id         String    @id @default(cuid())
   orderId    String
-  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  status     String   // "Ordered" | "Shipped" | "Out for Delivery" | "Delivered" | "Return Initiated" | "Refunded" | "Payment Failed" | "Cancelled"
+  order      Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status     String // "Ordered" | "Shipped" | "Out for Delivery" | "Delivered" | "Return Initiated" | "Refunded" | "Payment Failed" | "Cancelled"
   eventDate  DateTime?
-  source     String   // "email" | "screenshot"
-  sourceRef  String?  // email message-id or screenshot filename
-  rawExtract Json?    // full LLM response for this event, for debugging
-  createdAt  DateTime @default(now())
+  source     String // "email" | "screenshot"
+  sourceRef  String? // email message-id or screenshot filename
+  rawExtract Json? // full LLM response for this event, for debugging
+  createdAt  DateTime  @default(now())
 
   @@index([orderId, eventDate])
   @@map("order_events")
@@ -97,14 +98,43 @@ model OrderEvent {
 model NeedsReview {
   id         String   @id @default(cuid())
   userId     String?
-  source     String   // "email" | "screenshot"
-  sourceRef  String?  // email message-id or screenshot filename
-  rawExtract Json?    // full LLM response, for debugging
+  source     String // "email" | "screenshot"
+  sourceRef  String? // email message-id or screenshot filename
+  rawExtract Json? // full LLM response, for debugging
   reason     String
   createdAt  DateTime @default(now())
 
   @@index([userId])
   @@map("needs_review")
+}
+
+// One row per email the sync agent has already looked at, regardless of outcome.
+// Two jobs:
+//   1. Dedup — the agent skips any message-id already listed here, so a re-sync
+//      never re-pays for LLM extraction on mail it has seen.
+//   2. Recovery — normalized keeps the post-processed payload, so an order that
+//      was deleted (accidentally or on purpose) can be rebuilt without touching
+//      IMAP or paying for another extraction.
+model SyncedEmail {
+  id         String    @id @default(cuid())
+  userId     String    @db.Uuid
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messageId  String // IMAP envelope message-id; the dedup key
+  accountId  String?   @db.Uuid // email account it arrived through
+  subject    String?
+  sender     String?
+  emailDate  DateTime?
+  outcome    String // "upsert" | "review" | "reject" | "error" | "deleted"
+  reason     String? // validation/skip reason for non-upsert outcomes
+  orderId    String? // set on upsert; nulled if that order is later deleted
+  rawExtract Json? // full LLM response, for debugging
+  normalized Json? // post-processed payload; replayed verbatim on restore
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@unique([userId, messageId])
+  @@index([userId, outcome])
+  @@map("synced_emails")
 }
 
 // ---------------------------------------------------------------------------
@@ -113,19 +143,19 @@ model NeedsReview {
 // ---------------------------------------------------------------------------
 
 model LegacyOrder {
-  id           String          @id @default(uuid()) @db.Uuid
-  userId       String          @db.Uuid
-  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  platformId   String          @db.Uuid
-  platform     Platform        @relation(fields: [platformId], references: [id])
+  id           String            @id @default(uuid()) @db.Uuid
+  userId       String            @db.Uuid
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  platformId   String            @db.Uuid
+  platform     Platform          @relation(fields: [platformId], references: [id])
   orderNumber  String
   orderDate    DateTime
-  totalAmount  Decimal         @db.Decimal(10, 2)
-  currency     String          @default("INR")
-  status       String          @default("delivered") // delivered, shipped, cancelled, processing, returned
-  source       String          // email, manual, ocr
+  totalAmount  Decimal           @db.Decimal(10, 2)
+  currency     String            @default("INR")
+  status       String            @default("delivered") // delivered, shipped, cancelled, processing, returned
+  source       String // email, manual, ocr
   emailSubject String?
-  createdAt    DateTime        @default(now())
+  createdAt    DateTime          @default(now())
   items        LegacyOrderItem[]
 
   @@map("Order")

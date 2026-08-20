@@ -16,6 +16,10 @@ const IMAP_HELP = {
   other: 'You\'ll need to enable IMAP access and generate an app password from your email provider\'s security settings.',
 };
 
+// Upper bound on resumable sync requests per click, so a mailbox that keeps
+// returning work can never spin indefinitely.
+const MAX_SYNC_ROUNDS = 50;
+
 export default function ConnectEmailPage() {
   const [accounts, setAccounts] = useState([]);
   const [provider, setProvider] = useState('gmail');
@@ -73,15 +77,56 @@ export default function ConnectEmailPage() {
   async function handleSync(accountId) {
     setSyncing(accountId);
     setSyncResult(null);
+
+    const totals = { totalFound: 0, reviewed: 0, rejected: 0, skipped: 0, processed: 0 };
+    let cursor = null;
+
     try {
-      const res = await fetch('/api/email/sync', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ accountId }),
+      // The server processes a bounded batch per request and hands back a cursor.
+      // Keep calling until it reports done so a large mailbox still completes.
+      for (let round = 0; round < MAX_SYNC_ROUNDS; round++) {
+        const res = await fetch('/api/email/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ accountId, cursor }),
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          setSyncResult({ accountId, ...data });
+          return;
+        }
+
+        totals.totalFound += data.totalFound || 0;
+        totals.reviewed += data.reviewed || 0;
+        totals.rejected += data.rejected || 0;
+        totals.skipped += data.skipped || 0;
+        totals.processed += data.processed || 0;
+
+        if (data.done) {
+          setSyncResult({
+            accountId,
+            ...totals,
+            message: `Sync complete! Found ${totals.totalFound} orders (${totals.reviewed} flagged for review, ${totals.rejected} skipped).`,
+          });
+          fetchAccounts();
+          return;
+        }
+
+        setSyncResult({
+          accountId,
+          ...totals,
+          message: `Scanning… ${totals.processed} emails checked, ${data.remaining} to go.`,
+        });
+        cursor = data.cursor;
+      }
+
+      setSyncResult({
+        accountId,
+        ...totals,
+        message: `Paused after ${totals.processed} emails. Run sync again to continue.`,
       });
-      const data = await res.json();
-      setSyncResult({ accountId, ...data });
-      if (res.ok) fetchAccounts();
+      fetchAccounts();
     } catch {
       setSyncResult({ accountId, error: 'Sync failed' });
     } finally {

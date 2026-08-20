@@ -21,6 +21,10 @@ const SOURCE_COLORS = {
   ocr: '#22c55e',
 };
 
+// Upper bound on resumable sync requests per click, so a mailbox that keeps
+// returning work can never spin indefinitely.
+const MAX_SYNC_ROUNDS = 50;
+
 export default function DashboardPage() {
   const [stats, setStats] = useState(null);
   const [recentOrders, setRecentOrders] = useState([]);
@@ -62,17 +66,53 @@ export default function DashboardPage() {
   async function handleSync(accountId) {
     setSyncing(true);
     setSyncResult(null);
+
+    const totals = { totalFound: 0, reviewed: 0, rejected: 0, skipped: 0, processed: 0 };
+    let cursor = null;
+
     try {
-      const res = await fetch('/api/email/sync', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ accountId }),
-      });
-      const data = await res.json();
-      setSyncResult(data);
-      if (res.ok) {
-        fetchDashboardData(); // Refresh data
+      // The server processes a bounded batch per request and hands back a cursor.
+      // Keep calling until it reports done so a large mailbox still completes.
+      for (let round = 0; round < MAX_SYNC_ROUNDS; round++) {
+        const res = await fetch('/api/email/sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ accountId, cursor }),
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          setSyncResult(data);
+          return;
+        }
+
+        totals.totalFound += data.totalFound || 0;
+        totals.reviewed += data.reviewed || 0;
+        totals.rejected += data.rejected || 0;
+        totals.skipped += data.skipped || 0;
+        totals.processed += data.processed || 0;
+
+        if (data.done) {
+          setSyncResult({
+            ...totals,
+            message: `Sync complete! Found ${totals.totalFound} orders (${totals.reviewed} flagged for review, ${totals.rejected} skipped).`,
+          });
+          fetchDashboardData();
+          return;
+        }
+
+        setSyncResult({
+          ...totals,
+          message: `Scanning… ${totals.processed} emails checked, ${data.remaining} to go.`,
+        });
+        cursor = data.cursor;
       }
+
+      setSyncResult({
+        ...totals,
+        message: `Paused after ${totals.processed} emails. Run sync again to continue.`,
+      });
+      fetchDashboardData();
     } catch (err) {
       setSyncResult({ error: 'Sync failed. Try again.' });
     } finally {

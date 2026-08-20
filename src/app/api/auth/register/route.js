@@ -22,7 +22,9 @@ export async function POST(request) {
       );
     }
 
-    const existingUser = await prisma.user.findUnique({ where: { email } });
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const existingUser = await prisma.user.findUnique({ where: { email: normalizedEmail } });
     if (existingUser) {
       return NextResponse.json(
         { error: 'An account with this email already exists' },
@@ -30,9 +32,9 @@ export async function POST(request) {
       );
     }
 
-    const passwordHash = hashPassword(password);
+    const passwordHash = await hashPassword(password);
     const user = await prisma.user.create({
-      data: { email, passwordHash, name },
+      data: { email: normalizedEmail, passwordHash, name },
     });
 
     const token = signToken({ userId: user.id, email: user.email });

@@ -147,6 +147,13 @@ export async function DELETE(request, { params }) {
       return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     }
 
+    // Keep the ledger row but detach it from the deleted order. The email stays
+    // marked as synced (no re-extraction) and rawExtract still allows a restore.
+    await prisma.syncedEmail.updateMany({
+      where: { userId, orderId: params.id },
+      data: { orderId: null, outcome: 'deleted' },
+    });
+
     await prisma.order.delete({ where: { id: params.id } });
 
     return NextResponse.json({ message: 'Order deleted successfully' });

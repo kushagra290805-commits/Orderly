@@ -16,9 +16,19 @@ function isApiPath(pathname) {
 
 async function verifyTokenEdge(token) {
   try {
-    const secret = new TextEncoder().encode(
-      process.env.JWT_SECRET || 'dev-secret-key'
-    );
+    const rawSecret = process.env.JWT_SECRET;
+
+    if (!rawSecret) {
+      if (process.env.NODE_ENV === 'production') {
+        console.error('JWT_SECRET is not set; rejecting all authenticated requests.');
+        return null;
+      }
+      const devSecret = new TextEncoder().encode('dev-secret-key');
+      const { payload } = await jwtVerify(token, devSecret);
+      return payload;
+    }
+
+    const secret = new TextEncoder().encode(rawSecret);
     const { payload } = await jwtVerify(token, secret);
     return payload;
   } catch {
