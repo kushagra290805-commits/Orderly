@@ -1,0 +1,511 @@
+Delivered-To: kushagra29082005@gmail.com
+Received: by 2002:a05:7010:72d1:20b0:53d:6668:fe17 with SMTP id l17-n2csp471788mdp;
+        Thu, 23 Jul 2026 10:50:18 -0700 (PDT)
+X-Received: by 2002:a05:600c:35d0:b0:493:f442:3dd4 with SMTP id 5b1f17b1804b1-49573d3e4b3mr43458475e9.39.1784829018143;
+        Thu, 23 Jul 2026 10:50:18 -0700 (PDT)
+ARC-Seal: i=1; a=rsa-sha256; t=1784829018; cv=none;
+        d=google.com; s=arc-20260327;
+        b=HeKBQRsVUv5Q9hPDp6QKyKBaJ9aErMqSo/ddOwmTn9HDjb2IEFwClgPjDolGhYqFDv
+         wZdFxjOue8UZ3EY1IALX4Zw57mugJBHkktqzwgrdFqMy6z1Xt4slcuWUwQw1TaCQeqcW
+         PphjbxbgQHM+11wRJIXGFV7+hZbsIkTrminfrfhjlS0yWDrxiW5dzOF4lPYC6n5KdHDh
+         JoX/fUk4D3qkGOf85tulXIRkGtVeTAsz0QaTkFboc95je4Fj63JVXofOEzUcJukK7qPZ
+         LgFL+An6ic/Wzd4/kefX3wRSkuL4XkB0nFtJHFIT2I9X9McxRfG96tDUXEqJRiQtE5HL
+         C3dg==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc-20260327;
+        h=feedback-id:auto-submitted:list-unsubscribe:list-unsubscribe-post
+         :bounces-to:mime-version:subject:message-id:to:from:date
+         :dkim-signature:dkim-signature;
+        bh=OCaQLcLwzCb8fnL/0LMljFqVLqvnR53I96Nsw3nsUnY=;
+        fh=gsL2YQQlm/7l4W6Ka4/xdoXff9d+IFvv7gaXH5Fh830=;
+        b=gr/QyIEmY4dmQKIuHPZkLNVnNKXiUtz5IIAyQ4u5CLwVVZ6pV0+l1gqqIJWZeZR1Ny
+         +gF5j+OZFujCTCpMWGh8xP84qYY8QWMEkuShIl0hZzCnRlzcW8aRsVC1dPEzA6nozM7T
+         DRfmvluOtIUoJ5X7HHRRheu6n0YaZRj+F+agWyAYZEgVLoGmsJ32JUAEqa504A6oE3bQ
+         1sbm5s2PQreSQEMXFXrzJLBvbWOGKoqMhutngarsgrr4qcwkmqX8uTp0b5kpTvpJ9Yl7
+         7VaEbtCaE72qutQHUP01slVL5dM94vJNOweopBe+ooEbbCmiGm+JCiGiCqKZ1hdOczS6
+         NYWg==;
+        dara=google.com
+ARC-Authentication-Results: i=1; mx.google.com;
+       dkim=pass header.i=@amazon.in header.s=zj3f7vlglkpudbgawlhk2l2wfg2o4rnt header.b=kJt0ZS8l;
+       dkim=pass header.i=@amazonses.com header.s=shh3fegwg5fppqsuzphvschd53n6ihuv header.b=TSyuOH+I;
+       spf=pass (google.com: domain of 2026072317501708f673d2ab5c417193831c8ec230p0eu-cww72r004olw6@bounces.amazon.in designates 54.240.0.30 as permitted sender) smtp.mailfrom=2026072317501708f673d2ab5c417193831c8ec230p0eu-CWW72R004OLW6@bounces.amazon.in;
+       dmarc=pass (p=QUARANTINE sp=QUARANTINE dis=NONE) header.from=amazon.in
+Return-Path: <2026072317501708f673d2ab5c417193831c8ec230p0eu-CWW72R004OLW6@bounces.amazon.in>
+Received: from a0-30.smtp-out.eu-west-1.amazonses.com (a0-30.smtp-out.eu-west-1.amazonses.com. [54.240.0.30])
+        by mx.google.com with ESMTPS id ffacd0b85a97d-47f86a402c2si10104247f8f.133.2026.07.23.10.50.17
+        for <kushagra29082005@gmail.com>
+        (version=TLS1_3 cipher=TLS_AES_128_GCM_SHA256 bits=128/128);
+        Thu, 23 Jul 2026 10:50:18 -0700 (PDT)
+Received-SPF: pass (google.com: domain of 2026072317501708f673d2ab5c417193831c8ec230p0eu-cww72r004olw6@bounces.amazon.in designates 54.240.0.30 as permitted sender) client-ip=54.240.0.30;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@amazon.in header.s=zj3f7vlglkpudbgawlhk2l2wfg2o4rnt header.b=kJt0ZS8l;
+       dkim=pass header.i=@amazonses.com header.s=shh3fegwg5fppqsuzphvschd53n6ihuv header.b=TSyuOH+I;
+       spf=pass (google.com: domain of 2026072317501708f673d2ab5c417193831c8ec230p0eu-cww72r004olw6@bounces.amazon.in designates 54.240.0.30 as permitted sender) smtp.mailfrom=2026072317501708f673d2ab5c417193831c8ec230p0eu-CWW72R004OLW6@bounces.amazon.in;
+       dmarc=pass (p=QUARANTINE sp=QUARANTINE dis=NONE) header.from=amazon.in
+DKIM-Signature: v=1; a=rsa-sha256; q=dns/txt; c=relaxed/simple;
+	s=zj3f7vlglkpudbgawlhk2l2wfg2o4rnt; d=amazon.in; t=1784829017;
+	h=Date:From:To:Message-ID:Subject:MIME-Version:Content-Type:List-Unsubscribe-Post:List-Unsubscribe;
+	bh=NegnVt10rFupYMW/qO/xeu2sweRwETkEChKziXaxbso=;
+	b=kJt0ZS8l4c+0SYB+1qCWeS9PR0gk8vyiWGsfnHGC8MTi84cH/7logu8XpWmjP6Q4
+	yLyoF8NU9OUibTPjaKLipw65UXdNzEepZwMnKCoJASviJrMIxa1Db8NlSgCsGAeWY0V
+	X8zbvQnWn1QSaMmOp0yb0uF9DHLIP7gK0UIgIjeg=
+DKIM-Signature: v=1; a=rsa-sha256; q=dns/txt; c=relaxed/simple;
+	s=shh3fegwg5fppqsuzphvschd53n6ihuv; d=amazonses.com; t=1784829017;
+	h=Date:From:To:Message-ID:Subject:MIME-Version:Content-Type:List-Unsubscribe-Post:List-Unsubscribe:Feedback-ID;
+	bh=NegnVt10rFupYMW/qO/xeu2sweRwETkEChKziXaxbso=;
+	b=TSyuOH+I0NPatzdYs+GNtmj9M8wjmq5B9u2ChQlugk5gde81Vsv5/jAhPCLt7QyU
+	z8s4qACGClJWwJnxDj2GNup2t78f1XN3G7mAylu42ns6IvfbuIWIY1E54btI/L6Z1g+
+	oZIOXQ5zE55KC6vkKbU2kMZg5ikJCLFQPj/5Qhq4=
+Date: Thu, 23 Jul 2026 17:50:17 +0000
+From: Amazon Marketplace <marketplace-messages@amazon.in>
+To: kushagra29082005@gmail.com
+Message-ID: <0102019f90197e64-e4a0533c-b04f-4552-ba12-7ab216fbee0e-000000@eu-west-1.amazonses.com>
+Subject: Kushagra Sharma, regarding your recent order at Amazon.in.
+MIME-Version: 1.0
+Content-Type: multipart/alternative; 
+	boundary="----=_Part_6103754_1875600626.1784829017678"
+X-AMAZON-MAIL-RELAY-TYPE: notification
+Bounces-to: 2026072317501708f673d2ab5c417193831c8ec230p0eu-CWW72R004OLW6@bounces.amazon.in
+X-AMAZON-METADATA: CA=CWW72R004OLW6-CU=A19Q2KDIRPZMJ1
+List-Unsubscribe-Post: List-Unsubscribe=One-Click
+List-Unsubscribe: <https://www.amazon.in/gp/r.html?C=3C853D6A2NUU1&K=33XR13UDGK2KL&M=urn:rtn:msg:2026072317501708f673d2ab5c417193831c8ec230p0eu&R=3KQ8P4H0IU005&T=X&U=https%3A%2F%2Fwww.amazon.in%2Fgp%2Fgss%2Fo%2F19j6ro.0uzJI1qitGrtud4YJiMVhCsPfMr1OtcgVhuko%3Fref_%3DIN_optout&H=D3UDWQQDUHP2TJJFAV81YFLIVOQA>
+Auto-Submitted: auto-generated
+X-Client-Message-ID: 01260604175017404-5713065-8617107
+X-Original-MessageID: <urn.rtn.msg.2026072317501708f673d2ab5c417193831c8ec230p0eu@1784829017679.>
+Feedback-ID: 1119718261::1.eu-west-1.kjoQSiqb8G+7lWWiDVsxjM2m0ynYd4I6yEFlfoox6aY=:AmazonSES
+X-SES-Outgoing: 2026.07.23-54.240.0.30
+
+------=_Part_6103754_1875600626.1784829017678
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 7bit
+
+
+
+
+
+
+Dear Kushagra Sharma,
+Will you share your experience? Help the Amazon Marketplace community by rating your transaction here:
+
+https://www.amazon.in/hz/feedback
+
+It&#x27;s easy--just click the &quot;Leave seller feedback&quot; link, pick a rating, and add any helpful comments. Your input will help Amazon.in and our sellers continually improve the customer experience.
+
+Your rating will apply to this seller:
+- KERASMOOTH PROFESSIONAL
+
+If you have questions regarding a transaction, we advise you to check with your seller for details. To view your latest transactions, go to Your Account.
+www.amazon.in/your-account
+
+Thank you for purchasing from the Amazon Marketplace.
+
+-------------------------------------------------------
+Please note: This e-mail was sent from a notification-only address that cannot accept incoming e-mail. Please do not reply to this message.
+-------------------------------------------------------
+Copyright 2019 Amazon.com, Inc. All rights reserved.
+
+We hope you found this message to be useful. However, if you&#x27;d rather not receive future e-mails of this sort from Amazon.in, please visit the opt-out link below.
+https://www.amazon.in/gp/gss/o/19j6ro.0uzJI1qitGrtud4YJiMVhCsPfMr1OtcgVhuko?ref_=IN_optout
+------=_Part_6103754_1875600626.1784829017678
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table width=3D"650" cellspacing=3D"0" cellpadding=3D"0" border=3D"0" align=
+=3D"center">
+  <tbody><tr>
+    <td style=3D"padding-bottom:10px;" valign=3D"top"> <img alt=3D"Amazon.c=
+om" src=3D"https://images-eu.ssl-images-amazon.com/images/G/31/x-locale/com=
+mon/amazon-logo._CB138360615_.gif" width=3D"126" height=3D"36"> </td>
+  </tr>
+  <tr>
+    <td style=3D"padding-bottom:10px; font-family:verdana,arial,helvetica; =
+font-size:16px;" valign=3D"top"> Hi Kushagra Sharma,will you please take a =
+minute to share your experience?</td>
+  </tr>
+</tbody></table>
+<center>
+   <table width=3D"650" cellspacing=3D"0" cellpadding=3D"0" border=3D"0" bg=
+color=3D"#cccc99">
+      <tbody>
+         <tr valign=3D"top">
+            <td style=3D"border: 2px #99ccff solid;">
+               <table width=3D"646" height=3D"100%" cellspacing=3D"0" cellp=
+adding=3D"0" border=3D"0" bgcolor=3D"#cccc99" align=3D"center">
+                  <tbody>
+                     <tr valign=3D"top" bgcolor=3D"#FFFFFF">
+                        <td>
+                           <table width=3D"98%" height=3D"100%" cellspacing=
+=3D"0" cellpadding=3D"0" border=3D"0" align=3D"center">
+                              <tbody>
+                                 <tr valign=3D"top">
+                                    <td colspan=3D"2">
+                                       <table width=3D"100%" cellspacing=3D=
+"0" cellpadding=3D"2" border=3D"0">
+                                          <tbody>
+                                             <tr valign=3D"top">
+                                                <td width=3D"100%">
+                                                   <table width=3D"100%" ce=
+llspacing=3D"0" cellpadding=3D"2" border=3D"0">
+                                                      <tbody>
+                                                         <tr>
+                                                            <td colspan=3D"=
+2" style=3D"padding-top:6px; padding-bottom:10px; font-weight:bold; font-fa=
+mily:verdana,arial,helvetica; color:#cc6600">
+                                                               You Ordered
+                                                            </td>
+                                                         </tr>
+                                                         <tr bgcolor=3D"#ff=
+ffff">
+                                                            <td style=3D"wi=
+dth:65px;padding-right:5px;padding-bottom:10px;" valign=3D"top">
+                                                               <a href=3D"h=
+ttps://www.amazon.in/gp/r.html?C=3D3C853D6A2NUU1&K=3D33XR13UDGK2KL&M=3Durn:=
+rtn:msg:2026072317501708f673d2ab5c417193831c8ec230p0eu&R=3D2P5EIII1DH48C&T=
+=3DC&U=3Dhttps%3A%2F%2Fwww.amazon.in%2Fdp%2FB0GY5FLY4B%2Fref%3Dpe_114828411=
+_1119718261_fb_remail%255Fprodpg&H=3DK94WJO3TZ09OBFT9UH4KAZO7AT4A&ref_=3Dpe=
+_114828411_1119718261_fb_remail" target=3D"_blank"><img src=3D"https://imag=
+es-eu.ssl-images-amazon.com/images/I/31AQm8+dUoL.jpg" alt=3D"Product Image"=
+ width=3D"60" height=3D"60" border=3D"0" align=3D"top"></a>
+                                                            </td>
+                                                            <td style=3D"fo=
+nt-weight:bold; margin-top:5px;margin-bottom:5px; font-family:verdana,arial=
+,helvetica; font-size:14px;" valign=3D"top">
+                                                               KeraSmooth P=
+rofessional Keratin Hair Serum Smoothing, Frizz Control &amp; Damage Repair=
+, Infused with Argan Oil (50 ml)
+                                                               <span style=
+=3D"font-weight:normal">( New)
+                                           =20
+                                           =20
+                                           =20
+                                            </span><br>
+                                                            </td>
+                                                         </tr>
+                                                         <tr>
+                                                            <td colspan=3D"=
+2">
+                                                               <span style=
+=3D"font-family:verdana,arial,helvetica; font-size:15px;">
+                                                               KERASMOOTH P=
+ROFESSIONAL=20
+                                                               <br>
+                                                               <span style=
+=3D"font-size:12px;color:gray;font-style:italic;">
+                                                               Estimated de=
+livery date:
+                                                              2026-07-21 - =
+2026-07-22
+                                                               </span>
+                                                               </span>
+                                                            </td>
+                                                         </tr>
+                                                      </tbody>
+                                                   </table>
+                                                   <table width=3D"100%" ce=
+llspacing=3D"0" cellpadding=3D"2" border=3D"0">
+                                                      <tbody>
+                                                         <tr>
+                                                            <td style=3D"pa=
+dding: 0px 0 6px 0; font-size:14px; font-weight:bold; font-family:verdana,a=
+rial,helvetica;">
+                                                               <br>Please s=
+elect a rating for the seller based on these questions
+                                                            </td>
+                                                         </tr>
+                                                         <tr>
+                                                            <td style=3D"pa=
+dding: 2px 0 0 18px; font-size:15px; font-family:verdana,arial,helvetica;">
+                                                               Item arrived=
+ by 2026-07-22?
+                                                            </td>
+                                                         </tr>
+                                                         <tr>
+                                                            <td style=3D"pa=
+dding: 2px 0 0 18px; font-size:15px; font-family:verdana,arial,helvetica;">
+                                                               Item as desc=
+ribed by the seller?
+                                                            </td>
+                                                         </tr>
+                                                         <tr>
+                                                            <td style=3D"pa=
+dding: 2px 0 0 18px; font-size:15px; font-family:verdana,arial,helvetica;">
+                                                               Prompt and c=
+ourteous service?
+                                                               <span style=
+=3D"margin-left: 8px;color:gray;font-style:italic;font-size:11px;">(If you =
+contacted the seller)</span>
+                                                            </td>
+                                                         </tr>
+                                                      </tbody>
+                                                   </table>
+                                                   <table style=3D"margin-t=
+op: 12px;" width=3D"100%" cellspacing=3D"0" cellpadding=3D"2" border=3D"0">
+                                                      <tbody>
+                                                         <tr>
+                                                            <td style=3D"wh=
+ite-space: nowrap; font-size:14px; font-family:verdana,arial,helvetica; fon=
+t-weight:normal; vertical-align: center; padding: 2px 0 2px 18px;" width=3D=
+"20%">
+                                                               <a href=3D"h=
+ttps://www.amazon.in/gp/r.html?C=3D3C853D6A2NUU1&K=3D33XR13UDGK2KL&M=3Durn:=
+rtn:msg:2026072317501708f673d2ab5c417193831c8ec230p0eu&R=3D1F1S4ORP2EFE9&T=
+=3DC&U=3Dhttps%3A%2F%2Fwww.amazon.in%2Fhz%2Ffeedback%2F%3Fref_%3Dpe_1148284=
+11_1119718261_IN_star_5%26_encoding%3DUTF8%26orderID%3D404-5713065-8617107&=
+H=3DLJYIITJMP93ZRSQIYG1GOZFNXZMA&ref_=3Dpe_114828411_1119718261_IN_star_5" =
+target=3D"_blank">5 (Excellent)</a>
+                                                            </td>
+                                                            <td style=3D"fo=
+nt-size:14px; font-family:verdana,arial,helvetica; font-weight:bold;">
+                                                               <img src=3D"=
+https://images-eu.ssl-images-amazon.com/images/G/01/x-locale/common/icons/s=
+tars-5.0._CB154657974_.gif" alt=3D"">
+                                                            </td>
+                                                         </tr>
+                                                         <tr>
+                                                            <td style=3D"wh=
+ite-space: nowrap; font-size:14px; font-family:verdana,arial,helvetica; fon=
+t-weight:normal; vertical-align: center; padding: 2px 0 2px 18px;" width=3D=
+"20%">
+                                                               <a href=3D"h=
+ttps://www.amazon.in/gp/r.html?C=3D3C853D6A2NUU1&K=3D33XR13UDGK2KL&M=3Durn:=
+rtn:msg:2026072317501708f673d2ab5c417193831c8ec230p0eu&R=3D33TWF8UNV60ZI&T=
+=3DC&U=3Dhttps%3A%2F%2Fwww.amazon.in%2Fhz%2Ffeedback%2F%3Fref_%3Dpe_1148284=
+11_1119718261_IN_star_4%26_encoding%3DUTF8%26orderID%3D404-5713065-8617107&=
+H=3DAXQ08N0RZ8YMSEDJUUQMS2FKZOWA&ref_=3Dpe_114828411_1119718261_IN_star_4" =
+target=3D"_blank">4 (Good)</a>
+                                                            </td>
+                                                            <td style=3D"fo=
+nt-size:14px; font-family:verdana,arial,helvetica; font-weight:bold;">
+                                                               <img src=3D"=
+https://images-eu.ssl-images-amazon.com/images/G/01/x-locale/common/icons/s=
+tars-4.0._CB154657971_.gif" alt=3D"">
+                                                            </td>
+                                                         </tr>
+                                                         <tr>
+                                                            <td style=3D"wh=
+ite-space: nowrap; font-size:14px; font-family:verdana,arial,helvetica; fon=
+t-weight:normal; vertical-align: center; padding: 2px 0 2px 18px;" width=3D=
+"20%">
+                                                               <a href=3D"h=
+ttps://www.amazon.in/gp/r.html?C=3D3C853D6A2NUU1&K=3D33XR13UDGK2KL&M=3Durn:=
+rtn:msg:2026072317501708f673d2ab5c417193831c8ec230p0eu&R=3D11WLYTFIPXS0M&T=
+=3DC&U=3Dhttps%3A%2F%2Fwww.amazon.in%2Fhz%2Ffeedback%2F%3Fref_%3Dpe_1148284=
+11_1119718261_IN_star_3%26_encoding%3DUTF8%26orderID%3D404-5713065-8617107&=
+H=3DP1DGHSAC8SJZT4R6QCX7QBMJFOCA&ref_=3Dpe_114828411_1119718261_IN_star_3" =
+target=3D"_blank">3 (Fair)</a>
+                                                            </td>
+                                                            <td style=3D"fo=
+nt-size:14px; font-family:verdana,arial,helvetica; font-weight:bold;">
+                                                               <img src=3D"=
+https://images-eu.ssl-images-amazon.com/images/G/01/x-locale/common/icons/s=
+tars-3.0._CB154657933_.gif" alt=3D"">
+                                                            </td>
+                                                         </tr>
+                                                         <tr>
+                                                            <td style=3D"wh=
+ite-space: nowrap; font-size:14px; font-family:verdana,arial,helvetica; fon=
+t-weight:normal; vertical-align: center; padding: 2px 0 2px 18px;" width=3D=
+"20%">
+                                                               <a href=3D"h=
+ttps://www.amazon.in/gp/r.html?C=3D3C853D6A2NUU1&K=3D33XR13UDGK2KL&M=3Durn:=
+rtn:msg:2026072317501708f673d2ab5c417193831c8ec230p0eu&R=3DOXD2H0Q7SYD1&T=
+=3DC&U=3Dhttps%3A%2F%2Fwww.amazon.in%2Fhz%2Ffeedback%2F%3Fref_%3Dpe_1148284=
+11_1119718261_IN_star_2%26_encoding%3DUTF8%26orderID%3D404-5713065-8617107&=
+H=3DR2FOO89JOKES7Y32CRFRTC8U4WGA&ref_=3Dpe_114828411_1119718261_IN_star_2" =
+target=3D"_blank">2 (Poor)</a>
+                                                            </td>
+                                                            <td style=3D"fo=
+nt-size:14px; font-family:verdana,arial,helvetica; font-weight:bold;">
+                                                               <img src=3D"=
+https://images-eu.ssl-images-amazon.com/images/G/01/x-locale/common/icons/s=
+tars-2.0._CB154657934_.gif" alt=3D"">
+                                                            </td>
+                                                         </tr>
+                                                         <tr>
+                                                            <td style=3D"wh=
+ite-space: nowrap; font-size:14px; font-family:verdana,arial,helvetica; fon=
+t-weight:normal; vertical-align: center; padding: 2px 0 2px 18px;" width=3D=
+"20%">
+                                                               <a href=3D"h=
+ttps://www.amazon.in/gp/r.html?C=3D3C853D6A2NUU1&K=3D33XR13UDGK2KL&M=3Durn:=
+rtn:msg:2026072317501708f673d2ab5c417193831c8ec230p0eu&R=3D1U0B3EFQIBE18&T=
+=3DC&U=3Dhttps%3A%2F%2Fwww.amazon.in%2Fhz%2Ffeedback%2F%3Fref_%3Dpe_1148284=
+11_1119718261_IN_star_1%26_encoding%3DUTF8%26orderID%3D404-5713065-8617107&=
+H=3DBTMA1G6CW7JEEWAYFPA47LYDAQOA&ref_=3Dpe_114828411_1119718261_IN_star_1" =
+target=3D"_blank">1 (Awful)</a>
+                                                            </td>
+                                                            <td style=3D"fo=
+nt-size:14px; font-family:verdana,arial,helvetica; font-weight:bold;">
+                                                               <img src=3D"=
+https://images-eu.ssl-images-amazon.com/images/G/01/x-locale/common/icons/s=
+tars-1.0._CB192240020_.gif" alt=3D"">
+                                                            </td>
+                                                         </tr>
+                                                      </tbody>
+                                                   </table>
+                                                   <table style=3D"margin-t=
+op: 6px;" width=3D"100%" cellspacing=3D"0" cellpadding=3D"2" border=3D"0">
+                                                      <tbody>
+                                                         <tr>
+                                                            <td colspan=3D"=
+2" style=3D"padding-top:24px; font-weight:bold; font-size:14px; font-family=
+:verdana,arial,helvetica;">
+                                                               Does the pro=
+duct meet your expectations?
+                                                            </td>
+                                                         </tr>
+                                                         <tr>
+                                                            <td colspan=3D"=
+2" style=3D"font-family:verdana,arial,helvetica; font-size:13px;">
+                                                               <a href=3D"h=
+ttps://www.amazon.in/gp/r.html?C=3D3C853D6A2NUU1&K=3D33XR13UDGK2KL&M=3Durn:=
+rtn:msg:2026072317501708f673d2ab5c417193831c8ec230p0eu&R=3D1JPT34I8OL5AJ&T=
+=3DC&U=3Dhttps%3A%2F%2Fwww.amazon.in%2Freview%2Freview-your-purchases%2Fref=
+%3Dpe_114828411_1119718261_SF_email_link%2F%3F_encoding%3DUTF8%26asin%3DB0G=
+Y5FLY4B%26channel%3DSF_email_channel&H=3DX7DIMQND0ZKIBCI3WDTPHJFRKK0A&ref_=
+=3Dpe_114828411_1119718261_SF_email_link">Rate and Review Purchases</a>
+                                                            </td>
+                                                         </tr>
+                                                         <tr>
+                                                            <td colspan=3D"=
+2" style=3D"padding-top:24px; font-weight:bold; font-size:14px; font-family=
+:verdana,arial,helvetica;">
+                                                               Helpful Link=
+s
+                                                            </td>
+                                                         </tr>
+                                                         <tr>
+                                                            <td colspan=3D"=
+2" style=3D"font-size:13px; font-family:verdana,arial,helvetica;">
+                                                               <a href=3D"h=
+ttps://www.amazon.in/gp/r.html?C=3D3C853D6A2NUU1&K=3D33XR13UDGK2KL&M=3Durn:=
+rtn:msg:2026072317501708f673d2ab5c417193831c8ec230p0eu&R=3DZPV5T0SI8ICW&T=
+=3DC&U=3Dhttps%3A%2F%2Fwww.amazon.in%2Fgp%2Fcss%2Fsummary%2Fedit.html%2Fref=
+%3Dpe_114828411_1119718261_fb_remail%255Forderdetail%3Fie%3DUTF8%26orderID%=
+3D404-5713065-8617107&H=3DE0YYHKCQTFAMW9WAOKIFS1AFNXMA&ref_=3Dpe_114828411_=
+1119718261_fb_remail" target=3D"_blank">View Order Details</a>&nbsp;&nbsp;|=
+&nbsp;&nbsp;<a href=3D"https://www.amazon.in/gp/f.html?C=3D3C853D6A2NUU1&K=
+=3D33XR13UDGK2KL&M=3Durn:rtn:msg:2026072317501708f673d2ab5c417193831c8ec230=
+p0eu&R=3DP26WO4IKLE3S&T=3DC&U=3Dhttps%3A%2F%2Fwww.amazon.in%2Fgp%2Fhelp%2Fc=
+ontact-us%2Fgeneral-questions.html%2Fref%3Dpe_114828411_1119718261_fb_remai=
+l%255Fcontsell%3Fie%3DUTF8%26orderId%3D404-5713065-8617107&H=3DXEYKLBBTQV2K=
+NE1IQL7DP4IM5EAA&ref_=3Dpe_114828411_1119718261_fb_remail" target=3D"_blank=
+">Contact Amazon Customer Service</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a href=3D"ht=
+tps://www.amazon.in/gp/f.html?C=3D3C853D6A2NUU1&K=3D33XR13UDGK2KL&M=3Durn:r=
+tn:msg:2026072317501708f673d2ab5c417193831c8ec230p0eu&R=3D1RKYKOOLZTT3&T=3D=
+C&U=3Dhttps%3A%2F%2Fwww.amazon.in%2Fgp%2Fhelp%2Fseller%2Fat-a-glance.html%2=
+Fref%3Dpe_114828411_1119718261_fb_remail%255Fsellprof%3Fie%3DUTF8%26isAmazo=
+nFulfilled%3D1%26isCBA%3D%26marketplaceID%3DA21TJRUUN4KGV%26orderID%3D404-5=
+713065-8617107%26seller%3DA18QJFEKYHNKJC&H=3DKG1F1YTQREQHTNXYVZLSQLECPNUA&r=
+ef_=3Dpe_114828411_1119718261_fb_remail" target=3D"_blank">View Seller Prof=
+ile</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a href=3D"https://www.amazon.in/gp/r.html?=
+C=3D3C853D6A2NUU1&K=3D33XR13UDGK2KL&M=3Durn:rtn:msg:2026072317501708f673d2a=
+b5c417193831c8ec230p0eu&R=3D3VF1LUBA8QMLW&T=3DC&U=3Dhttps%3A%2F%2Fwww.amazo=
+n.in%2Fgp%2Fhelp%2Fcustomer%2Fdisplay.html%2Fref%3Dpe_114828411_1119718261_=
+fb_remail_help%3Fie%3DUTF8%26nodeId%3D537774&H=3DQ8GZB2A5RL5PSLBK4AFBPWKI4V=
+AA&ref_=3Dpe_114828411_1119718261_fb_remail_help" target=3D"_blank">Feedbac=
+k Help</a>
+                                                               <br><br>
+                                                            </td>
+                                                         </tr>
+                                                      </tbody>
+                                                   </table>
+                                                </td>
+                                             </tr>
+                                          </tbody>
+                                       </table>
+                                    </td>
+                                 </tr>
+                              </tbody>
+                           </table>
+                        </td>
+                     </tr>
+                  </tbody>
+               </table>
+            </td>
+         </tr>
+      </tbody>
+   </table>
+   <br>
+   <table width=3D"650" cellspacing=3D"0" cellpadding=3D"0" border=3D"0">
+      <tbody>
+         <tr>
+            <td>
+               <a href=3D"https://www.amazon.in/gp/r.html?C=3D3C853D6A2NUU1=
+&K=3D33XR13UDGK2KL&M=3Durn:rtn:msg:2026072317501708f673d2ab5c417193831c8ec2=
+30p0eu&R=3DLI5EA90S8J4K&T=3DC&U=3Dhttps%3A%2F%2Fwww.amazon.in%2Fhz%2Ffeedba=
+ck%2F%3F_encoding%3DUTF8%26ref_%3Dpe_114828411_1119718261&H=3D0AGJ0VD782INK=
+3IASYXEOVQN76WA&ref_=3Dpe_114828411_1119718261">
+               <span style=3D"font-family:verdana,arial,helvetica; font-siz=
+e:13px;">
+               <b>See all orders awaiting your feedback</b>
+               </span>
+               </a>
+               <br><br>
+               <span style=3D"font-weight:bold; font-family:verdana,arial,h=
+elvetica; font-size:13px;">
+               Having trouble?
+               </span>
+               <br>
+               <span style=3D"font-family:verdana,arial,helvetica; font-siz=
+e:13px;">
+                  If you have questions regarding a transaction, we advise =
+you to check with your seller for details.
+                  <ol>
+                     <li>Go to www.amazon.in/feedback.</li>
+                     <li>You&#x27;ll be prompted for a log-in.</li>
+                     <li>After logging in, you&#x27;ll see a list of all th=
+e orders that need feedback.</li>
+                     <li>Find the order on the list and leave feedback.</li=
+>
+                  </ol>
+                  If you have questions regarding a transaction, we advise =
+you to check with your seller for details.
+                  To view your latest transactions, go to www.amazon.in/you=
+r-account.
+               </span>
+            </td>
+         </tr>
+      </tbody>
+   </table>
+   <br>
+   <table style=3D"border:2px #666666 solid;" width=3D"650" bgcolor=3D"#ccc=
+ccc">
+      <tbody>
+         <tr>
+            <td style=3D"text-align:center; font-family:verdana,arial,helve=
+tica; font-size:13px;">
+               Copyright 2019 Amazon.com, Inc. All rights reserved.
+               <p>
+                  We hope you found this message to be useful. However, if =
+you&#x27;d rather not receive future e-mails of this sort from Amazon.in, p=
+lease visit the opt-out link below.
+                  <br>
+                  <a href=3D"https://www.amazon.in/gp/r.html?C=3D3C853D6A2N=
+UU1&K=3D33XR13UDGK2KL&M=3Durn:rtn:msg:2026072317501708f673d2ab5c417193831c8=
+ec230p0eu&R=3D1R5UQ9XCUEE71&T=3DX&U=3Dhttps%3A%2F%2Fwww.amazon.in%2Fgp%2Fgs=
+s%2Fo%2F19j6ro.0uzJI1qitGrtud4YJiMVhCsPfMr1OtcgVhuko%3Fref_%3DIN_optout&H=
+=3DAWQ1ETBHLQTLS46NAHX4HTIKRPUA">"https://www.amazon.in/gp/gss/o/19j6ro.0uz=
+JI1qitGrtud4YJiMVhCsPfMr1OtcgVhuko"</a>
+               </p>
+            </td>
+         </tr>
+      </tbody>
+   </table>
+</center>
+
+
+------=_Part_6103754_1875600626.1784829017678--

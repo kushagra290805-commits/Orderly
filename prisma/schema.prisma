@@ -1,0 +1,146 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String         @id @default(uuid()) @db.Uuid
+  email        String         @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime       @default(now())
+  orders       Order[]
+  legacyOrders LegacyOrder[]
+  emailAccounts EmailAccount[]
+}
+
+model Platform {
+  id             String         @id @default(uuid()) @db.Uuid
+  name           String         @unique
+  logoUrl        String?
+  emailDomains   String[]
+  senderPatterns String[]
+  color          String         @default("#6366f1")
+  legacyOrders   LegacyOrder[]
+}
+
+model EmailAccount {
+  id           String        @id @default(uuid()) @db.Uuid
+  userId       String        @db.Uuid
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider     String        // gmail, outlook, yahoo, other
+  email        String
+  appPassword  String        // encrypted at rest
+  lastSyncedAt DateTime?
+  createdAt    DateTime      @default(now())
+}
+
+// ---------------------------------------------------------------------------
+// NEW ingestion schema — two-table model:
+//   orders        -> one row per logical order (upserted across emails/screenshots)
+//   order_events  -> one row per observed status change (email / screenshot)
+// Line items live on order_items so a multi-item order can carry different prices.
+// ---------------------------------------------------------------------------
+
+model Order {
+  id              String       @id @default(cuid())
+  userId          String       @db.Uuid
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orderNumber     String       // e.g. "404-5713065-8617107"
+  platform        String       // "Amazon" | "Flipkart" | etc
+  deliveryAddress String?
+  currentStatus   String?      // derived: status of the most recent order_events row
+  manualEdits     String[]     @default([]) // order-level fields edited by the user after sync
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  items  OrderItem[]
+  events OrderEvent[]
+
+  @@unique([userId, orderNumber, platform])
+  @@index([userId])
+  @@map("orders")
+}
+
+model OrderItem {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  itemName  String
+  quantity  Int?
+  unitPrice Decimal? @db.Decimal(10, 2)
+  manuallyEdited Boolean @default(false) // edited by the user after sync
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+model OrderEvent {
+  id         String   @id @default(cuid())
+  orderId    String
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status     String   // "Ordered" | "Shipped" | "Out for Delivery" | "Delivered" | "Return Initiated" | "Refunded" | "Payment Failed" | "Cancelled"
+  eventDate  DateTime?
+  source     String   // "email" | "screenshot"
+  sourceRef  String?  // email message-id or screenshot filename
+  rawExtract Json?    // full LLM response for this event, for debugging
+  createdAt  DateTime @default(now())
+
+  @@index([orderId, eventDate])
+  @@map("order_events")
+}
+
+model NeedsReview {
+  id         String   @id @default(cuid())
+  userId     String?
+  source     String   // "email" | "screenshot"
+  sourceRef  String?  // email message-id or screenshot filename
+  rawExtract Json?    // full LLM response, for debugging
+  reason     String
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+  @@map("needs_review")
+}
+
+// ---------------------------------------------------------------------------
+// LEGACY tables — kept only for the one-time migration. Do NOT delete until the
+// migration output has been verified. Removed in a follow-up cleanup step.
+// ---------------------------------------------------------------------------
+
+model LegacyOrder {
+  id           String          @id @default(uuid()) @db.Uuid
+  userId       String          @db.Uuid
+  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  platformId   String          @db.Uuid
+  platform     Platform        @relation(fields: [platformId], references: [id])
+  orderNumber  String
+  orderDate    DateTime
+  totalAmount  Decimal         @db.Decimal(10, 2)
+  currency     String          @default("INR")
+  status       String          @default("delivered") // delivered, shipped, cancelled, processing, returned
+  source       String          // email, manual, ocr
+  emailSubject String?
+  createdAt    DateTime        @default(now())
+  items        LegacyOrderItem[]
+
+  @@map("Order")
+}
+
+model LegacyOrderItem {
+  id          String      @id @default(uuid()) @db.Uuid
+  orderId     String      @db.Uuid
+  order       LegacyOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productName String
+  productUrl  String?
+  imageUrl    String?
+  quantity    Int         @default(1)
+  price       Decimal     @db.Decimal(10, 2)
+  category    String?
+
+  @@map("OrderItem")
+}
