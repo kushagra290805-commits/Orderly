@@ -2,6 +2,7 @@
   "name": "orderly",
   "version": "1.0.0",
   "description": "Unified order history aggregator for e-commerce platforms",
+  "license": "MIT",
   "scripts": {
     "dev": "next dev",
     "build": "npx prisma generate && next build",
