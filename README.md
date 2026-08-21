@@ -1,4 +1,4 @@
-# 🛒 OrderHub — Unified Order History Aggregator
+# 🛒 Orderly — Unified Order History Aggregator
 
 A web platform that **automatically extracts** order history from Amazon, Flipkart, Meesho, Myntra, and other e-commerce platforms into a single dashboard.
 
@@ -127,7 +127,7 @@ To sync orders from your email:
 
 1. **Gmail**: Go to Google Account → Security → 2-Step Verification → App Passwords → Generate
 2. **Outlook**: Go to Microsoft Account → Security → App Passwords
-3. Enter the app password when connecting your email in OrderHub
+3. Enter the app password when connecting your email in Orderly
 
 ---
 

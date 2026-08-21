@@ -2,3 +2,6 @@ node_modules/
 .next/
 .env.local
 *.db
+
+# IDE session artifacts (auto-generated plan scratchpads)
+.zcode/
